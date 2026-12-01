@@ -67,15 +67,16 @@ export function getCurrentUser() {
   return authenticatedRequest('/auth/me')
 }
 
-export function getChatIds() {
-  return authenticatedRequest('/chat/chats_id')
+export function createTelegramConnection() {
+  return authenticatedRequest('/telegram/', { method: 'POST' })
 }
 
-export function updateChatId(chatId) {
-  return authenticatedRequest('/chat/chat_id', {
-    method: 'PUT',
-    body: JSON.stringify({ chat_id: chatId }),
-  })
+export function getTelegramAccounts(page = 1) {
+  return authenticatedRequest(`/telegram/?page=${page}`)
+}
+
+export function deleteTelegramAccount(accountId) {
+  return authenticatedRequest(`/telegram/${accountId}`, { method: 'DELETE' })
 }
 
 export function getAdminSensors() {
