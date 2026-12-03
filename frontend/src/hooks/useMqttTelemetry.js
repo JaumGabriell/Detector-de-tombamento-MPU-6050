@@ -18,6 +18,7 @@ const initialTelemetry = {
 export function useMqttTelemetry() {
   const [telemetry, setTelemetry] = useState(initialTelemetry);
   const [connection, setConnection] = useState("Conectando...");
+  const [latency, setLatency] = useState(null);
   const [alerts, setAlerts] = useState([]);
 
   const getToken = () => {
@@ -33,10 +34,12 @@ export function useMqttTelemetry() {
     const token = getToken();
     if (!token) {
       setConnection("Não autenticado");
+      setLatency(null);
       return;
     }
 
     try {
+      const requestStartedAt = performance.now();
       const res = await fetch(`${API_URL}/sensor/${SENSOR_ID}/telemetry`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -44,6 +47,7 @@ export function useMqttTelemetry() {
       if (!res.ok) throw new Error("Erro ao buscar telemetria");
 
       const json = await res.json();
+      setLatency(Math.round(performance.now() - requestStartedAt));
 
       if (json.connected && json.data) {
         const data = json.data;
@@ -67,6 +71,7 @@ export function useMqttTelemetry() {
     } catch (e) {
       console.error("Erro ao buscar telemetria:", e);
       setConnection("Erro de conexão");
+      setLatency(null);
     }
   }, []);
 
@@ -113,5 +118,5 @@ export function useMqttTelemetry() {
     };
   }, [fetchTelemetry, fetchAlerts]);
 
-  return { telemetry, connection, alerts };
+  return { telemetry, connection, alerts, latency };
 }

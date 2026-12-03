@@ -75,12 +75,24 @@ export function getTelegramAccounts(page = 1) {
   return authenticatedRequest(`/telegram/?page=${page}`)
 }
 
+export function linkTelegramAccountToSensor(sensorId, accountId) {
+  return authenticatedRequest(`/sensor/link/${sensorId}/${accountId}`, { method: 'POST' })
+}
+
+export function unlinkTelegramAccountFromSensor(sensorId, accountId) {
+  return authenticatedRequest(`/sensor/link/${sensorId}/${accountId}`, { method: 'DELETE' })
+}
+
 export function deleteTelegramAccount(accountId) {
   return authenticatedRequest(`/telegram/${accountId}`, { method: 'DELETE' })
 }
 
-export function getAdminSensors() {
+export function getSensors() {
   return authenticatedRequest('/sensor/?page=1')
+}
+
+export function getAdminSensors() {
+  return getSensors()
 }
 
 export function getAdminAlerts() {

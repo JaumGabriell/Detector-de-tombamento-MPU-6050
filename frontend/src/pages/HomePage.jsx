@@ -9,7 +9,7 @@ import { getCurrentUser } from '../config/api'
 
 export function HomePage() {
   const navigate = useNavigate()
-  const { telemetry, connection } = useMqttTelemetry()
+  const { telemetry, connection, latency } = useMqttTelemetry()
   const [user, setUser] = useState(null)
   const isConnected = connection === 'Conectado'
 
@@ -99,7 +99,7 @@ export function HomePage() {
             <div className="device-meta">
               <span><small>Broker MQTT</small>{MQTT_CONFIG.broker}:{MQTT_CONFIG.port}</span>
               <span><small>Tópico</small>{MQTT_CONFIG.topic}</span>
-              <span><small>Latência</small>42 ms</span>
+              <span><small>Latência</small>{latency === null ? '—' : `${latency} ms`}</span>
             </div>
           </article>
           <article className="surface-card alert-card">

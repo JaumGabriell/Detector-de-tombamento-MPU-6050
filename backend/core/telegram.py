@@ -36,28 +36,44 @@ def get_connection_link(user_id: int) -> dict:
     telegram_token = create_telegram_token(user_id)
     return {"connection_link":f"{url}?start={telegram_token}", "connection_code": telegram_token}
 
-async def send_message(chat_id: str, text: str):
+async def _telegram_post(method: str, payload: dict):
+    if not API_TOKEN:
+        raise RuntimeError("TELEGRAM_BOT_TOKEN não está configurado.")
+
     async with httpx.AsyncClient() as client:
-        await client.post(
-            f"https://api.telegram.org/bot{API_TOKEN}/sendMessage",
-            json={
-                "chat_id": chat_id,
-                "text": text,
-            }
+        response = await client.post(
+            f"https://api.telegram.org/bot{API_TOKEN}/{method}",
+            json=payload,
         )
+        response.raise_for_status()
+        result = response.json()
+        if not result.get("ok"):
+            raise RuntimeError(
+                f"Telegram API rejeitou {method}: "
+                f"{result.get('description', 'erro não informado')}"
+            )
+        return result
+
+async def send_message(chat_id: str, text: str):
+    await _telegram_post(
+        "sendMessage",
+        {
+            "chat_id": chat_id,
+            "text": text,
+        },
+    )
 
 
 async def send_location(chat_id: str, latitude: float, longitude: float):
     """Envia localização via Telegram"""
-    async with httpx.AsyncClient() as client:
-        await client.post(
-            f"https://api.telegram.org/bot{API_TOKEN}/sendLocation",
-            json={
-                "chat_id": chat_id,
-                "latitude": latitude,
-                "longitude": longitude,
-            }
-        )
+    await _telegram_post(
+        "sendLocation",
+        {
+            "chat_id": chat_id,
+            "latitude": latitude,
+            "longitude": longitude,
+        },
+    )
 
 
 async def _connect_account(message: dict, session: Session):

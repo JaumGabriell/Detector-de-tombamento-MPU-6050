@@ -138,6 +138,12 @@ class MQTTConsumer:
                     telegram_accounts = [account for account in sensor.telegram_accounts if account.chat_id is not None]
                     chats.extend(telegram_accounts)
 
+                if not chats:
+                    logger.warning(
+                        "No Telegram accounts linked to sensor=%s; alert was saved but not sent",
+                        parsed.sensor_id,
+                    )
+
                 # Formata horário
                 horario = data.occurred_at.strftime("%d/%m/%Y %H:%M:%S")
                 

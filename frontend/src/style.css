@@ -16,10 +16,15 @@
 .telegram-connection{align-items:center;background:#f2f7f2;display:flex;flex-wrap:wrap;gap:16px;margin-top:18px;padding:16px}
 .telegram-connection p{color:var(--muted);font-size:12px;margin:0}
 .telegram-accounts{border-top:1px solid var(--line);margin-top:22px}
-.telegram-account{align-items:center;border-bottom:1px solid var(--line);display:flex;gap:16px;justify-content:space-between;padding:15px 0}
-.telegram-account>div{display:grid;gap:5px}
+.telegram-account{align-items:center;border-bottom:1px solid var(--line);display:grid;gap:16px;grid-template-columns:minmax(0,1fr) auto;padding:15px 0}
+.telegram-account>div:first-child{display:grid;gap:5px}
 .telegram-account strong{font-size:12px}
 .telegram-account span{color:var(--muted);font:10px 'DM Mono',monospace}
+.telegram-account>.telegram-account-actions{align-items:flex-end;display:flex;flex-wrap:wrap;gap:8px}
+.telegram-account-link-controls{align-items:center;display:flex;gap:10px;justify-content:flex-end;width:100%}
+.telegram-account-actions select{background:#fff;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:11px 'Manrope',sans-serif;padding:9px}
+.telegram-link{background:var(--teal);border:0;border-radius:6px;color:#fff;font-size:11px;font-weight:700;padding:10px 12px}
+.telegram-link:disabled{cursor:not-allowed;opacity:.5}
 .telegram-remove{color:#d24e42}
 .form-message.error{color:#d24e42}
-@media(max-width:650px){.telegram-account{align-items:flex-start;flex-direction:column;gap:8px}.telegram-connection{align-items:flex-start;flex-direction:column}}
+@media(max-width:650px){.telegram-account{align-items:flex-start;grid-template-columns:1fr;gap:8px}.telegram-account>.telegram-account-actions{width:100%}.telegram-account-link-controls select{flex:1;min-width:0}.telegram-connection{align-items:flex-start;flex-direction:column}}
