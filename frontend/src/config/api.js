@@ -87,16 +87,76 @@ export function deleteTelegramAccount(accountId) {
   return authenticatedRequest(`/telegram/${accountId}`, { method: 'DELETE' })
 }
 
-export function getSensors() {
-  return authenticatedRequest('/sensor/?page=1')
+function queryString(params = {}) {
+  const query = new URLSearchParams()
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== '' && value !== null && value !== undefined) query.set(key, value)
+  })
+  return query.toString()
 }
 
-export function getAdminSensors() {
-  return getSensors()
+export function getSensors(params = {}) {
+  const query = queryString({ page: 1, ...params })
+  return authenticatedRequest(`/sensor/?${query}`)
 }
 
-export function getAdminAlerts() {
-  return authenticatedRequest('/admin/alerts?page=1')
+export function getAdminSensors(params = {}) {
+  return getSensors(params)
+}
+
+export function getAdminAlerts(params = {}) {
+  const query = queryString({ page: 1, ...params })
+  return authenticatedRequest(`/admin/alerts?${query}`)
+}
+
+export function getAdminSensorAccounts(sensorId) {
+  return authenticatedRequest(`/admin/sensors/${sensorId}/telegram-accounts`)
+}
+
+export function createAdminSensor(sensor) {
+  return authenticatedRequest('/sensor/', {
+    method: 'POST',
+    body: JSON.stringify(sensor),
+  })
+}
+
+export function updateAdminSensor(sensorId, sensor) {
+  return authenticatedRequest(`/sensor/${sensorId}`, {
+    method: 'PUT',
+    body: JSON.stringify(sensor),
+  })
+}
+
+export function deleteAdminSensor(sensorId) {
+  return authenticatedRequest(`/sensor/${sensorId}`, { method: 'DELETE' })
+}
+
+export function deleteAdminAlert(sensorId, alertId) {
+  return authenticatedRequest(`/sensor/${sensorId}/alert/${alertId}`, { method: 'DELETE' })
+}
+
+export async function downloadAdminReport(path, filename) {
+  let response
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      headers: { Authorization: `Bearer ${getAccessToken()}` },
+    })
+  } catch {
+    throw new Error('Não foi possível conectar ao backend. Verifique se ele está rodando na porta 8000.')
+  }
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}))
+    throw new Error(body.detail || 'Não foi possível exportar o relatório.')
+  }
+
+  const blob = await response.blob()
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
 }
 
 export function createAdminUser(user) {
